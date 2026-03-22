@@ -1,1 +1,285 @@
-<h1>RBM Modbus Tester</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RBM Modbus Tester</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+
+<!-- Connection Bar -->
+<div id="connection-bar">
+    <label>IP</label>
+    <input id="input-ip" type="text" value="192.168.0.1">
+    <label>Port</label>
+    <input id="input-port" type="number" value="502">
+    <label>Unit ID</label>
+    <input id="input-unit-id" type="number" value="1">
+    <button id="btn-connect" class="btn-connect">Connect</button>
+    <button id="btn-disconnect" class="btn-disconnect">Disconnect</button>
+    <span id="status-dot"></span>
+</div>
+
+<!-- Tab Bar -->
+<div id="tab-bar">
+    <button class="active" data-tab="monitoring">Monitoring</button>
+    <button data-tab="command">Command</button>
+    <button data-tab="manual-rw">Manual R/W</button>
+    <button data-tab="scenario">Scenario</button>
+    <button data-tab="log">Log</button>
+</div>
+
+<!-- ==================== Monitoring Tab ==================== -->
+<div id="tab-monitoring" class="tab-content active">
+    <div class="card-grid">
+
+        <!-- Pose & Velocity Card -->
+        <div class="card">
+            <h3>Pose &amp; Velocity</h3>
+            <table>
+                <tr><td>Pose X</td><td id="val-pose-x">-</td></tr>
+                <tr><td>Pose Y</td><td id="val-pose-y">-</td></tr>
+                <tr><td>Pose Rz</td><td id="val-pose-rz">-</td></tr>
+                <tr><td>Vel Vx</td><td id="val-vel-vx">-</td></tr>
+                <tr><td>Vel Vy</td><td id="val-vel-vy">-</td></tr>
+                <tr><td>Vel Wz</td><td id="val-vel-wz">-</td></tr>
+                <tr><td>Pose X (detail)</td><td id="val-pose-x-detail">-</td></tr>
+                <tr><td>Pose Y (detail)</td><td id="val-pose-y-detail">-</td></tr>
+            </table>
+        </div>
+
+        <!-- Motor Card -->
+        <div class="card">
+            <h3>Motor</h3>
+            <table>
+                <tr><td>Motor1 Connection</td><td id="val-motor1-conn">-</td></tr>
+                <tr><td>Motor2 Connection</td><td id="val-motor2-conn">-</td></tr>
+                <tr><td>Motor1 Status</td><td id="val-motor1-status">-</td></tr>
+                <tr><td>Motor1 Temp</td><td id="val-motor1-temp">-</td></tr>
+                <tr><td>Motor1 Current</td><td id="val-motor1-current">-</td></tr>
+                <tr><td>Motor2 Status</td><td id="val-motor2-status">-</td></tr>
+                <tr><td>Motor2 Temp</td><td id="val-motor2-temp">-</td></tr>
+                <tr><td>Motor2 Current</td><td id="val-motor2-current">-</td></tr>
+            </table>
+        </div>
+
+        <!-- Battery Card -->
+        <div class="card">
+            <h3>Battery</h3>
+            <table>
+                <tr><td>Bat In</td><td id="val-bat-in">-</td></tr>
+                <tr><td>Bat Out</td><td id="val-bat-out">-</td></tr>
+                <tr><td>Bat Current</td><td id="val-bat-current">-</td></tr>
+                <tr><td>Power</td><td id="val-power">-</td></tr>
+                <tr><td>Total Power</td><td id="val-total-power">-</td></tr>
+            </table>
+        </div>
+
+        <!-- Status Card -->
+        <div class="card">
+            <h3>Status</h3>
+            <table>
+                <tr><td>PDU Power</td><td id="val-pdu-power">-</td></tr>
+                <tr><td>PDU EMO</td><td id="val-pdu-emo">-</td></tr>
+                <tr><td>PDU Charge</td><td id="val-pdu-charge">-</td></tr>
+                <tr><td>SLAM Connection</td><td id="val-slam-conn">-</td></tr>
+                <tr><td>RRS Connection</td><td id="val-rrs-conn">-</td></tr>
+                <tr><td>Lidar1 Connection</td><td id="val-lidar1-conn">-</td></tr>
+                <tr><td>Lidar2 Connection</td><td id="val-lidar2-conn">-</td></tr>
+                <tr><td>SLAM Localization</td><td id="val-slam-loc">-</td></tr>
+                <tr><td>Inlier Ratio</td><td id="val-inlier-ratio">-</td></tr>
+                <tr><td>Inlier Error</td><td id="val-inlier-error">-</td></tr>
+                <tr><td>Mapping Ratio</td><td id="val-mapping-ratio">-</td></tr>
+                <tr><td>Mapping Error</td><td id="val-mapping-error">-</td></tr>
+                <tr><td>Auto State</td><td id="val-auto-state">-</td></tr>
+                <tr><td>Charge State</td><td id="val-charge-state">-</td></tr>
+                <tr><td>Dock State</td><td id="val-dock-state">-</td></tr>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<!-- ==================== Command Tab ==================== -->
+<div id="tab-command" class="tab-content">
+
+    <!-- Move Command -->
+    <div class="cmd-group">
+        <h3>Move Command</h3>
+        <div class="cmd-row">
+            <label>Command</label>
+            <select id="move-cmd">
+                <option value="3">goal</option>
+                <option value="5">byName</option>
+            </select>
+            <input id="move-goal-id" type="number" placeholder="Goal ID">
+            <button id="btn-move-exec" class="btn-primary">Execute</button>
+        </div>
+        <div class="cmd-row">
+            <button id="btn-move-pause" class="btn-warning">Pause</button>
+            <button id="btn-move-resume" class="btn-success">Resume</button>
+            <button id="btn-move-stop" class="btn-danger">Stop</button>
+        </div>
+        <div id="move-result"></div>
+    </div>
+
+    <!-- Dock -->
+    <div class="cmd-group">
+        <h3>Dock</h3>
+        <div class="cmd-row">
+            <button id="btn-dock" class="btn-primary">Dock</button>
+            <button id="btn-undock" class="btn-warning">Undock</button>
+            <button id="btn-dock-stop" class="btn-danger">Stop</button>
+        </div>
+    </div>
+
+    <!-- Localization -->
+    <div class="cmd-group">
+        <h3>Localization</h3>
+        <div class="cmd-row">
+            <label>Command</label>
+            <select id="loc-cmd">
+                <option value="1">init</option>
+                <option value="2">start</option>
+                <option value="3">stop</option>
+                <option value="4">semiauto</option>
+            </select>
+        </div>
+        <div class="cmd-row">
+            <input id="loc-x" type="number" placeholder="X">
+            <input id="loc-y" type="number" placeholder="Y">
+            <input id="loc-rz" type="number" placeholder="Rz">
+            <button id="btn-loc-exec" class="btn-primary">Execute</button>
+        </div>
+    </div>
+
+    <!-- Motor Init -->
+    <div class="cmd-group">
+        <h3>Motor Init</h3>
+        <div class="cmd-row">
+            <button id="btn-motor-init" class="btn-primary">Motor Init</button>
+        </div>
+    </div>
+
+    <!-- Safety Flag -->
+    <div class="cmd-group">
+        <h3>Safety Flag</h3>
+        <div class="cmd-row">
+            <button id="btn-safety-clear" class="btn-warning">Clear</button>
+            <button id="btn-safety-set" class="btn-danger">Set</button>
+        </div>
+    </div>
+
+    <!-- Safety Lidar -->
+    <div class="cmd-group">
+        <h3>Safety Lidar</h3>
+        <div class="cmd-row">
+            <button id="btn-lidar-on" class="btn-success">ON</button>
+            <button id="btn-lidar-off" class="btn-danger">OFF</button>
+        </div>
+        <div class="cmd-row">
+            <input id="lidar-zone" type="number" placeholder="Zone">
+            <button id="btn-lidar-zone" class="btn-primary">Set Zone</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- ==================== Manual R/W Tab ==================== -->
+<div id="tab-manual-rw" class="tab-content">
+    <div class="cmd-group">
+        <h3>Manual Read / Write</h3>
+        <div class="cmd-row">
+            <label>Type</label>
+            <select id="rw-type">
+                <option value="bit">bit</option>
+                <option value="word">word</option>
+            </select>
+            <label>Address</label>
+            <input id="rw-address" type="number" placeholder="Address">
+            <label>Value</label>
+            <input id="rw-value" type="number" placeholder="Value">
+        </div>
+        <div class="cmd-row">
+            <button id="btn-read" class="btn-primary">Read</button>
+            <button id="btn-write" class="btn-warning">Write</button>
+        </div>
+        <div id="rw-result"></div>
+    </div>
+</div>
+
+<!-- ==================== Scenario Tab ==================== -->
+<div id="tab-scenario" class="tab-content">
+    <div class="cmd-group">
+        <h3>Scenario Editor</h3>
+        <div class="cmd-row">
+            <label>Name</label>
+            <input id="scenario-name" placeholder="Scenario Name">
+        </div>
+        <div class="cmd-row">
+            <label>Step Type</label>
+            <select id="step-type">
+                <option value="wait">wait</option>
+                <option value="write">write</option>
+                <option value="read_check">read_check</option>
+                <option value="wait_until">wait_until</option>
+                <option value="move">move</option>
+                <option value="dock">dock</option>
+                <option value="localization">localization</option>
+            </select>
+        </div>
+        <div class="cmd-row" id="step-params"></div>
+        <div class="cmd-row">
+            <button id="btn-add-step" class="btn-primary">Add Step</button>
+        </div>
+    </div>
+
+    <div id="step-list"></div>
+
+    <div class="cmd-group">
+        <h3>File Controls</h3>
+        <div class="cmd-row">
+            <button id="btn-save-scenario" class="btn-primary">Save</button>
+            <input type="file" id="load-scenario" style="display:none" accept=".json">
+            <button id="btn-load-scenario" class="btn-primary">Load</button>
+        </div>
+    </div>
+
+    <div class="cmd-group">
+        <h3>Run Controls</h3>
+        <div class="cmd-row">
+            <button id="btn-scenario-run" class="btn-success">Run</button>
+            <button id="btn-scenario-pause" class="btn-warning">Pause</button>
+            <button id="btn-scenario-resume" class="btn-primary">Resume</button>
+            <button id="btn-scenario-stop" class="btn-danger">Stop</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== Log Tab ==================== -->
+<div id="tab-log" class="tab-content">
+    <div class="cmd-row">
+        <button id="btn-log-clear" class="btn-danger">Clear</button>
+        <label><input type="checkbox" id="log-autoscroll" checked> Auto-scroll</label>
+    </div>
+    <div class="log-container">
+        <table id="log-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Dir</th>
+                    <th>Type</th>
+                    <th>Addr</th>
+                    <th>Value</th>
+                    <th>OK</th>
+                </tr>
+            </thead>
+            <tbody id="log-body"></tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
