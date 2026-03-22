@@ -31,6 +31,7 @@ $('btn-connect').onclick = async () => {
     const res = await api('POST', '/api/connect', { ip, port, unit_id });
     if (res.connected) {
         $('status-dot').classList.add('connected');
+        $('status-text').textContent = 'Connected';
         connectWebSocket();
     } else {
         alert('Connection failed');
@@ -40,6 +41,7 @@ $('btn-connect').onclick = async () => {
 $('btn-disconnect').onclick = async () => {
     await api('POST', '/api/disconnect');
     $('status-dot').classList.remove('connected');
+    $('status-text').textContent = 'Disconnected';
     if (ws) { ws.close(); ws = null; }
 };
 
@@ -53,6 +55,7 @@ function connectWebSocket() {
     };
     ws.onclose = () => {
         $('status-dot').classList.remove('connected');
+        $('status-text').textContent = 'Disconnected';
     };
 }
 

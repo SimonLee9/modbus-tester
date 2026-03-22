@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RBM Modbus Tester</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="app.js" defer></script>
 </head>
@@ -11,15 +13,17 @@
 
 <!-- Connection Bar -->
 <div id="connection-bar">
+    <span class="conn-title">RBM Tester</span>
     <label>IP</label>
-    <input id="input-ip" type="text" value="192.168.0.1">
+    <input id="input-ip" type="text" value="192.168.0.1" placeholder="IP Address">
     <label>Port</label>
     <input id="input-port" type="number" value="502">
-    <label>Unit ID</label>
+    <label>Unit</label>
     <input id="input-unit-id" type="number" value="1">
     <button id="btn-connect" class="btn-connect">Connect</button>
     <button id="btn-disconnect" class="btn-disconnect">Disconnect</button>
     <span id="status-dot"></span>
+    <span id="status-text">Disconnected</span>
 </div>
 
 <!-- Tab Bar -->
